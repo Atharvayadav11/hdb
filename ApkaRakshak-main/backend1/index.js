@@ -4,6 +4,7 @@ const bodyParser = require('body-parser');
 const cors = require('cors');
 const userRoutes = require('./routes/userRoutes');
 const complaintRoutes = require('./routes/complainRoutes');
+const firRoutes = require('./routes/firRoutes');
 const path = require('path');
 const app = express();
 const port = 3001;
@@ -98,6 +99,7 @@ app.post('/api/toggleVerification/:id', async (req, res) => {
 
 app.use('/api/users', userRoutes);
 app.use('/api/complaints', complaintRoutes);
+app.use('/api/firs', firRoutes);
 // MongoDB connection
 mongoose.connect("mongodb+srv://atharvayadav11:ashokvaishali@cluster0.twnwnbu.mongodb.net/AapkaRakshaDB?retryWrites=true&w=majority")
   .then(() => console.log('MongoDB connected'))

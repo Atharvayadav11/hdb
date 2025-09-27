@@ -5,7 +5,7 @@ const path = require('path');
 require('dotenv').config();
 
 // Initialize Gemini AI
-const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
+const genAI = new GoogleGenerativeAI('AIzaSyAX3s_0lXXZfbsM_qL7pUc7BO17pgK5PhA');
 
 exports.submitComplaint = async (req, res) => {
   try {
@@ -46,35 +46,48 @@ exports.submitComplaint = async (req, res) => {
 
 async function analyzeComplaintWithGemini(description, imagePath) {
   try {
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    console.log('Initializing Gemini model...');
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
 
     let imageData = null;
-    if (imagePath) {
+    if (imagePath && fs.existsSync(imagePath)) {
       console.log('Reading image file:', imagePath);
       const imageBuffer = fs.readFileSync(imagePath);
+      const mimeType = path.extname(imagePath).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
       imageData = {
         inlineData: {
-          data: imageBuffer.toString('base64'),  // Convert image to Base64
-          mimeType: 'image/jpeg',  // Adjust based on your image type (e.g., png, jpg)
+          data: imageBuffer.toString('base64'),
+          mimeType: mimeType,
         },
       };
     }
 
     // Construct the prompt for Gemini API
-    const prompt = `Analyze this complaint:
+    const prompt = `Analyze this complaint and provide a detailed analysis:
     Description: ${description}
 
-    Tasks:
-    1. If an image is provided, describe it in detail.
-    2. Determine if the image (if provided) matches the description.
-    3. Assess the authenticity and seriousness of the complaint.
-    4. Categorize the incident level as: Low Priority, Medium Priority, High Priority, or Very High Priority.
-    5. Provide any additional relevant details or insights.
+    Please provide:
+    1. A detailed description of what you see in the image (if provided)
+    2. Whether the image matches the description given
+    3. Assessment of the complaint's authenticity and seriousness
+    4. Priority level: Low Priority, Medium Priority, High Priority, or Very High Priority
+    5. Any additional relevant details or insights
 
-    Format your response as a JSON object with these keys: imageDescription, descriptionMatch, incidentLevel, additionalDetails`;
+    IMPORTANT: Respond ONLY with a valid JSON object in this exact format:
+    {
+      "imageDescription": "detailed description of the image",
+      "descriptionMatch": "yes/no/partial with explanation",
+      "incidentLevel": "Low Priority/Medium Priority/High Priority/Very High Priority",
+      "additionalDetails": "any additional insights or recommendations"
+    }`;
 
     console.log('Sending request to Gemini API...');
-    const result = await model.generateContent([prompt, imageData]);
+    const parts = [prompt];
+    if (imageData) {
+      parts.push(imageData);
+    }
+    
+    const result = await model.generateContent(parts);
 
     // Check if result and response are valid
     if (!result || !result.response) {
@@ -84,17 +97,39 @@ async function analyzeComplaintWithGemini(description, imagePath) {
     const responseText = await result.response.text();
     console.log('Gemini API response:', responseText);
 
-    const pdata = responseText.replace(/```json\s*|\s*```/g, '').trim();
+    // Clean up the response text
+    let cleanResponse = responseText.replace(/```json\s*|\s*```/g, '').trim();
+    
+    // Try to find JSON in the response
+    const jsonMatch = cleanResponse.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      cleanResponse = jsonMatch[0];
+    }
 
     try {
-      return JSON.parse(pdata);  // Parse the JSON response from Gemini
+      const parsedResponse = JSON.parse(cleanResponse);
+      console.log('Successfully parsed Gemini response:', parsedResponse);
+      return parsedResponse;
     } catch (jsonError) {
       console.error('Error parsing Gemini API response:', jsonError);
-      return { error: 'Failed to parse response from Gemini API' };
+      console.error('Raw response:', responseText);
+      
+      // Return a fallback analysis
+      return {
+        imageDescription: imagePath ? "Image analysis failed" : "No image provided",
+        descriptionMatch: "Unable to determine",
+        incidentLevel: "Medium Priority",
+        additionalDetails: "AI analysis failed, manual review required"
+      };
     }
   } catch (error) {
     console.error('Error in Gemini analysis:', error);
-    return { error: error.message };  // Return error as part of the analysis result
+    return {
+      imageDescription: imagePath ? "Image analysis failed" : "No image provided",
+      descriptionMatch: "Unable to determine",
+      incidentLevel: "Medium Priority",
+      additionalDetails: `AI analysis error: ${error.message}`
+    };
   }
 }
 

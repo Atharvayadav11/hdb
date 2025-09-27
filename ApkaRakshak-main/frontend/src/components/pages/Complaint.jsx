@@ -203,17 +203,17 @@ const ComplaintForm = () => {
           </div>
 
           <div className="flex items-center">
-            <RadioGroup className='flex items-center space-x-2'>
-              <div className='flex items-center'>
-                <RadioGroupItem
-                  id="anonymous"
-                  name="anonymous"
-                  checked={formData.anonymous}
-                  onCheckedChange={(checked) => setFormData(prev => ({ ...prev, anonymous: checked }))}
-                />
-                <Label htmlFor="anonymous" className='ml-2 block text-sm text-gray-900'>Post this complaint anonymously?</Label>
-              </div>
-            </RadioGroup>
+            <div className='flex items-center'>
+              <input
+                id="anonymous"
+                name="anonymous"
+                type="checkbox"
+                checked={formData.anonymous}
+                onChange={handleInputChange}
+                className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+              />
+              <Label htmlFor="anonymous" className='ml-2 block text-sm text-gray-900'>Post this complaint anonymously?</Label>
+            </div>
           </div>
 
           <Button 

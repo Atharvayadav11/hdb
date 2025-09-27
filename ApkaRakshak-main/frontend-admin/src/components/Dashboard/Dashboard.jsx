@@ -66,6 +66,13 @@ export function Dashboard() {
                 Incident-Reports
               </NavLink>
               <NavLink
+                to='/dashboard/user-incidents'
+                className={({ isActive }) => "flex items-center gap-3 rounded-lg px-3 py-2  transition-all hover:text-primary " + (isActive ? " bg-muted" : " text-muted-foreground")}
+              >
+                <Users className="h-4 w-4" />
+                User Incidents
+              </NavLink>
+              <NavLink
                 to='/dashboard/table2'
                 className={({ isActive }) => "flex items-center gap-3 rounded-lg px-3 py-2  transition-all hover:text-primary " + (isActive ? " bg-muted" : " text-muted-foreground")}
               >
@@ -116,6 +123,13 @@ export function Dashboard() {
               >
                 <ShoppingCart className="h-4 w-4" />
                 Incident Reports
+              </NavLink>
+                <NavLink
+                to='/dashboard/user-incidents'
+                className={({ isActive }) => "flex items-center gap-3 rounded-lg px-3 py-2  transition-all hover:text-primary " + (isActive ? " bg-muted" : " text-muted-foreground")}
+              >
+                <Users className="h-4 w-4" />
+                User Incidents
               </NavLink>
                 <NavLink
                 to='/dashboard/table2'

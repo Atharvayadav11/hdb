@@ -14,6 +14,7 @@ import { DollarSign, EyeIcon, Receipt, ReceiptIcon, User, Users2 } from 'lucide-
 import { TrendingUp } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, XAxis ,YAxis} from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import CrimeHeatmap from '../shared/CrimeHeatmap';
 
 const chartData = [
   { month: "January", desktop: 186, mobile: 80 },
@@ -104,14 +105,7 @@ const Dashboard = () => {
         <div className='w-[48%]'>
            <LineChartComp/>
         </div>
-        <div className='w-[48%] '>
-        <iframe
-        src="/maharashtra_heatmap.html"
-        title="Maharashtra Heatmap"
-        style={{ border: 'none', width: '100%', height: '100%' }}
-        className='rounded-lg'
-      />
-    </div>
+  <CrimeHeatmap/>        
         </div>
       </div>
     </div>
